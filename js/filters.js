@@ -1,0 +1,125 @@
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.DlmFilters = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const ALLOWED_STATUSES = [
+    'À faire',
+    'En cours',
+    'Oui',
+    'Gravure main',
+    'Pas de bon de travaux'
+  ];
+
+  function normalizeText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function matchesTravailType(prestation, travailFilter) {
+    if (!travailFilter) {
+      return true;
+    }
+    if (travailFilter === 'Gravure') {
+      return Number(prestation.gravureQtt || 0) > 0;
+    }
+    if (travailFilter === 'Rechampissage') {
+      return Number(prestation.rechampissageQtt || 0) > 0;
+    }
+    if (travailFilter === 'Nettoyage') {
+      return Boolean(prestation.nettoyage);
+    }
+    if (travailFilter === 'Motifs') {
+      return Boolean(prestation.motifs && String(prestation.motifs).trim().length > 0);
+    }
+    return true;
+  }
+
+  function filterPrestations(prestations, criteria) {
+    const list = Array.isArray(prestations) ? prestations : [];
+    const c = criteria || {};
+    const search = normalizeText(c.search);
+    const statut = String(c.statut || '').trim();
+    const client = String(c.client || '').trim();
+    const cimetiere = String(c.cimetiere || '').trim();
+    const travail = String(c.travail || '').trim();
+
+    return list.filter(function (p) {
+      if (statut && String(p.statut || 'À faire').trim() !== statut) {
+        return false;
+      }
+      if (client && String(p.client || '').trim() !== client) {
+        return false;
+      }
+      if (cimetiere && String(p.cimetiere || '').trim() !== cimetiere) {
+        return false;
+      }
+      if (!matchesTravailType(p, travail)) {
+        return false;
+      }
+      if (search) {
+        const haystack = normalizeText([
+          p.nomDefunt,
+          p.datesDefunt,
+          p.numeroDossier,
+          p.emplacement,
+          p.motifs,
+          p.cimetiere,
+          p.client,
+          p.typeTravail
+        ].join(' '));
+        if (haystack.indexOf(search) === -1) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  function extractUniqueSorted(prestations, field) {
+    const set = new Set();
+    (prestations || []).forEach(function (p) {
+      const val = String((p && p[field]) || '').trim();
+      if (val) {
+        set.add(val);
+      }
+    });
+    return Array.from(set).sort(function (a, b) {
+      return a.localeCompare(b, 'fr', { sensitivity: 'base' });
+    });
+  }
+
+  function buildWorkSummary(p) {
+    if (!p) {
+      return '';
+    }
+    const parts = [];
+    if (Number(p.gravureQtt || 0) > 0) {
+      parts.push('Gravure (' + Number(p.gravureQtt) + ')');
+    }
+    if (Number(p.rechampissageQtt || 0) > 0) {
+      parts.push('Rechampissage (' + Number(p.rechampissageQtt) + ')');
+    }
+    if (p.nettoyage) {
+      parts.push('Nettoyage');
+    }
+    if (p.motifs && String(p.motifs).trim()) {
+      parts.push('Motifs : ' + String(p.motifs).trim());
+    }
+    return parts.length > 0 ? parts.join(' · ') : String(p.typeTravail || 'Prestation gravure');
+  }
+
+  return {
+    ALLOWED_STATUSES: ALLOWED_STATUSES,
+    filterPrestations: filterPrestations,
+    extractUniqueSorted: extractUniqueSorted,
+    buildWorkSummary: buildWorkSummary
+  };
+});

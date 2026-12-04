@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>DLM GRAVURE — Suivi Terrain</title>
+  <meta name="theme-color" content="#1A1C19" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DLM Gravure">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" v-cloak>
+    <!-- STICKY MATERIAL 3 WORK SCREEN HEADER -->
+    <header class="work-header">
+      <div class="work-header-inner">
+        <div class="work-header-title-row">
+          <div class="title-group">
+            <img src="./icons/icon-192.png" alt="DLM GRAVURE" class="brand-avatar">
+            <h1 class="screen-title">{{ screenTitle }}</h1>
+          </div>
+          <div class="header-controls">
+            <button
+              type="button"
+              class="icon-action-btn"
+              :class="{ spinning: isSyncing }"
+              :disabled="isSyncing"
+              @click="refreshFromServer"
+              aria-label="Synchroniser"
+              title="Synchroniser"
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-action-btn"
+              @click="openSettings"
+              aria-label="Paramètres"
+              title="Paramètres"
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="mode-pill"
+              @click="openSettings"
+              :title="syncMetaLabel"
+            >
+              <span class="mode-dot" :class="connectionDotClass"></span>
+              <span class="mode-text">{{ modePillLabel }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== TAB 1 : PRESTATIONS ==================== -->
+      <section v-show="activeTab === 'prestations'" class="screen-section" aria-label="Prestations">
+        <!-- Search bar -->
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            v-model="filters.search"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            placeholder="Rechercher défunt, dossier…"
+            aria-label="Rechercher une prestation"
+          >
+          <button
+            v-if="filters.search"
+            type="button"
+            class="clear-input-btn"
+            @click="filters.search = ''"
+            aria-label="Effacer la recherche"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Quick filter buttons (Android ClientListScreen style) -->
+        <div class="quick-filter-row">
+          <button
+            type="button"
+            class="outlined-action-btn"
+            :class="{ active: Boolean(filters.cimetiere) }"
+            @click="activeSheet = 'cimetiere'"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="btn-truncate">{{ filters.cimetiere || 'Cimetières' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="outlined-action-btn"
+            :class="{ active: activeExtraFilterCount > 0 }"
+            @click="activeSheet = 'filters'"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="7" y1="12" x2="17" y2="12"/>
+              <line x1="10" y1="18" x2="14" y2="18"/>
+            </svg>
+            <span>Filtres</span>
+            <span v-if="activeExtraFilterCount > 0" class="inline-count-badge">{{ activeExtraFilterCount }}</span>
+          </button>
+        </div>
+
+        <!-- WorkFilterCounter row (Android Material 3 stat cards) -->
+        <div class="counters-grid" role="radiogroup" aria-label="Filtrer par statut">
+          <button
+            type="button"
+            class="stat-counter"
+            :class="{ selected: filters.statut === '' }"
+            @click="toggleStatusCounter('')"
+          >
+            <span class="stat-value">{{ prestationStats.total }}</span>
+            <span class="stat-label">Total</span>
+          </button>
+          <button
+            type="button"
+            class="stat-counter"
+            :class="{ selected: filters.statut === 'À faire' }"
+            @click="toggleStatusCounter('À faire')"
+          >
+            <span class="stat-value tone-neutral">{{ prestationStats.aFaire }}</span>
+            <span class="stat-label">À faire</span>
+          </button>
+          <button
+            type="button"
+            class="stat-counter"
+            :class="{ selected: filters.statut === 'En cours' }"
+            @click="toggleStatusCounter('En cours')"
+          >
+            <span class="stat-value tone-amber">{{ prestationStats.enCours }}</span>
+            <span class="stat-label">En cours</span>
+          </button>
+          <button
+            type="button"
+            class="stat-counter"
+            :class="{ selected: filters.statut === 'Oui' }"
+            @click="toggleStatusCounter('Oui')"
+          >
+            <span class="stat-value tone-primary">{{ prestationStats.termine }}</span>
+            <span class="stat-label">Terminé</span>
+          </button>
+        </div>
+
+        <!-- Active filter chips -->
+        <div v-if="hasAnyFilter" class="active-chips-row">
+          <span class="results-count">{{ filteredPrestations.length }} résultat{{ filteredPrestations.length > 1 ? 's' : '' }}</span>
+          <div class="chips-wrap">
+            <button v-if="filters.statut" type="button" class="filter-chip" @click="filters.statut = ''">
+              {{ filters.statut }} ×
+            </button>
+            <button v-if="filters.cimetiere" type="button" class="filter-chip" @click="filters.cimetiere = ''">
+              {{ filters.cimetiere }} ×
+            </button>
+            <button v-if="filters.client" type="button" class="filter-chip" @click="filters.client = ''">
+              {{ filters.client }} ×
+            </button>
+            <button v-if="filters.travail" type="button" class="filter-chip" @click="filters.travail = ''">
+              {{ filters.travail }} ×
+            </button>
+            <button type="button" class="text-action-btn" @click="resetFilters">Tout effacer</button>
+          </div>
+        </div>
+
+        <!-- Prestations list -->
+        <div v-if="!isConfigured && prestations.length === 0" class="empty-card">
+          <div class="empty-icon">⚙</div>
+          <p class="empty-title">Configuration requise</p>
+          <p class="empty-desc">Renseignez l'URL Apps Script et le jeton API pour charger vos prestations terrain.</p>
+          <button type="button" class="primary-btn" @click="openSettings">Configurer l'application</button>
+        </div>
+
+        <div v-else-if="filteredPrestations.length === 0" class="empty-card">
+          <p class="empty-title">Aucune prestation trouvée</p>
+          <p class="empty-desc">
+            {{ hasAnyFilter ? 'Essayez d\'ajuster ou de réinitialiser vos filtres.' : 'Aucune prestation synchronisée pour le moment.' }}
+          </p>
+          <div class="empty-actions">
+            <button v-if="hasAnyFilter" type="button" class="tonal-btn" @click="resetFilters">Réinitialiser les filtres</button>
+            <button type="button" class="outlined-btn" @click="refreshFromServer">Actualiser</button>
+          </div>
+        </div>
+
+        <div v-else class="list-surface">
+          <article
+            v-for="p in filteredPrestations"
+            :key="p.id"
+            class="prestation-row"
+            @click="selectPrestationForEdit(p)"
+          >
+            <div class="prestation-main">
+              <div class="prestation-top">
+                <h2 class="prestation-name">{{ p.nomDefunt || '(Sans nom)' }}</h2>
+                <span class="status-pill" :class="statusPillClass(p.statut)">{{ p.statut || 'À faire' }}</span>
+              </div>
+
+              <div v-if="p.client" class="prestation-client">{{ p.client }}</div>
+
+              <div class="prestation-location">
+                <span v-if="p.cimetiere">{{ p.cimetiere }}</span>
+                <span v-if="p.emplacement">· {{ p.emplacement }}</span>
+                <span v-if="p.numeroDossier">· Dossier {{ p.numeroDossier }}</span>
+              </div>
+
+              <div class="work-tags-row">
+                <span v-for="tag in workTagsFor(p)" :key="tag.label" class="work-tag" :class="tag.tone">
+                  {{ tag.label }}
+                </span>
+                <span v-if="photoCountFor(p) > 0" class="work-tag tone-photo">
+                  📷 {{ photoBadgeText(p) }}
+                </span>
+              </div>
+            </div>
+
+            <svg class="row-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2 : SAISIE TERRAIN ==================== -->
+      <section v-show="activeTab === 'saisie'" class="screen-section" aria-label="Saisie terrain">
+        <div v-if="!selectedPrestation" class="empty-card">
+          <p class="empty-title">Aucune prestation sélectionnée</p>
+          <p class="empty-desc">Choisissez une prestation dans l'onglet <strong>Prestations</strong> pour enregistrer son avancement et ses photos.</p>
+          <button type="button" class="primary-btn" @click="activeTab = 'prestations'">Voir les prestations</button>
+        </div>
+
+        <form v-else class="form-stack" @submit.prevent="handleSaveSuivi">
+          <!-- Selected Prestation Summary Card -->
+          <div class="summary-card">
+            <div class="summary-header">
+              <div>
+                <h2 class="summary-title">{{ selectedPrestation.nomDefunt || '(Sans nom)' }}</h2>
+                <p v-if="selectedPrestation.datesDefunt" class="summary-dates">{{ selectedPrestation.datesDefunt }}</p>
+              </div>
+              <button type="button" class="text-action-btn" @click="activeTab = 'prestations'">Changer</button>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">Client</span>
+                <span class="summary-value">
+                  {{ selectedPrestation.client || '—' }}
+                  <a
+                    v-if="selectedPrestation.telephoneClient"
+                    :href="'tel:' + selectedPrestation.telephoneClient"
+                    class="phone-link"
+                  >{{ selectedPrestation.telephoneClient }}</a>
+                </span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Cimetière</span>
+                <span class="summary-value">
+                  {{ selectedPrestation.cimetiere || '—' }}
+                  <span v-if="selectedPrestation.emplacement"> · {{ selectedPrestation.emplacement }}</span>
+                </span>
+              </div>
+              <div v-if="selectedPrestation.numeroDossier" class="summary-item">
+                <span class="summary-label">Dossier</span>
+                <span class="summary-value">{{ selectedPrestation.numeroDossier }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Travail</span>
+                <span class="summary-value">{{ workSummaryFor(selectedPrestation) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status selector (Thumb-friendly M3 radio pills) -->
+          <div class="form-section">
+            <label class="section-label">Statut d'avancement</label>
+            <div class="status-selector-grid" role="radiogroup" aria-label="Statut d'avancement">
+              <button
+                v-for="st in allowedStatuses"
+                :key="st"
+                type="button"
+                role="radio"
+                :aria-checked="form.statut === st"
+                class="status-option-btn"
+                :class="[statusPillClass(st), { selected: form.statut === st }]"
+                @click="form.statut = st"
+              >
+                <span class="radio-dot"></span>
+                <span>{{ st }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Commentaire -->
+          <div class="form-section">
+            <label class="section-label" for="inputCommentaire">Commentaire terrain</label>
+            <textarea
+              id="inputCommentaire"
+              v-model="form.commentaire"
+              rows="3"
+              class="m3-input"
+              placeholder="Remarques sur la gravure, accès, état du monument…"
+            ></textarea>
+          </div>
+
+          <!-- Photos section (Camera + Gallery like Android) -->
+          <div class="form-section">
+            <div class="section-label-row">
+              <label class="section-label">Photos terrain ({{ pendingPhotos.length }} / {{ maxPhotos }})</label>
+              <span class="muted-hint">Drive · 90 jours</span>
+            </div>
+
+            <div class="photo-capture-row">
+              <label class="photo-action-btn" :class="{ disabled: pendingPhotos.length >= maxPhotos }">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>Appareil photo</span>
+                <input
+                  ref="cameraInput"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  :disabled="pendingPhotos.length >= maxPhotos"
+                  @change="handlePhotosSelected"
+                  hidden
+                >
+              </label>
+
+              <label class="photo-action-btn" :class="{ disabled: pendingPhotos.length >= maxPhotos }">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Galerie</span>
+                <input
+                  ref="galleryInput"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  :disabled="pendingPhotos.length >= maxPhotos"
+                  @change="handlePhotosSelected"
+                  hidden
+                >
+              </label>
+            </div>
+
+            <!-- Pending thumbnails -->
+            <div v-if="pendingPhotos.length > 0" class="photo-grid">
+              <div v-for="(photo, idx) in pendingPhotos" :key="idx" class="photo-thumb">
+                <img :src="photo.previewUrl" :alt="'Photo ' + (idx + 1)" @click="openLightbox(idx)">
+                <button
+                  type="button"
+                  class="photo-remove-btn"
+                  @click.stop="removePendingPhoto(idx)"
+                  :aria-label="'Supprimer la photo ' + (idx + 1)"
+                >×</button>
+              </div>
+            </div>
+
+            <!-- Existing Drive photos -->
+            <div v-if="existingPhotoUrls.length > 0" class="existing-photos-box">
+              <template v-if="existingPhotosExpired">
+                <span class="muted-hint">Photos Drive expirées (&gt; 90 jours).</span>
+              </template>
+              <template v-else>
+                <div class="existing-photos-header">
+                  <span>Photos enregistrées ({{ existingPhotoUrls.length }})</span>
+                  <span v-if="existingPhotosExpLabel" class="muted-hint">{{ existingPhotosExpLabel }}</span>
+                </div>
+                <div class="existing-links-wrap">
+                  <a
+                    v-for="(url, idx) in existingPhotoUrls"
+                    :key="url + idx"
+                    :href="url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="drive-photo-chip"
+                  >
+                    📷 Photo {{ idx + 1 }} ↗
+                  </a>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Primary & secondary actions -->
+          <div class="form-actions-stack">
+            <button type="submit" class="primary-btn full-width" :disabled="isSaving">
+              <span v-if="isSaving" class="btn-spinner"></span>
+              <span>{{ isSaving ? 'Enregistrement…' : 'Enregistrer le suivi' }}</span>
+            </button>
+
+            <div class="secondary-actions-row">
+              <button type="button" class="tonal-btn" @click="openSms">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>SMS pré-rempli</span>
+              </button>
+
+              <button v-if="canSharePhotos" type="button" class="outlined-btn" @click="sharePendingPhotos">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <span>Partager</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 3 : HISTORIQUE ==================== -->
+      <section v-show="activeTab === 'historique'" class="screen-section" aria-label="Historique">
+        <!-- Pending Offline Queue Card (Android HistoryPendingSync style) -->
+        <div v-if="queue.length > 0" class="pending-sync-card">
+          <div class="pending-sync-top">
+            <div class="pending-sync-info">
+              <strong>{{ queue.length }} envoi{{ queue.length > 1 ? 's' : '' }} en attente</strong>
+              <span class="muted-hint">Sauvegardé localement hors-ligne</span>
+            </div>
+            <button type="button" class="tonal-btn compact" :disabled="isFlushing" @click="flushQueue">
+              {{ isFlushing ? 'Envoi…' : 'Relancer' }}
+            </button>
+          </div>
+          <div class="pending-sync-items">
+            <div v-for="item in queue" :key="item.requestId" class="pending-item-line">
+              <span>{{ item.prestationLabel }}</span>
+              <span class="muted-hint">→ {{ item.statut }} ({{ item.photos ? item.photos.length : 0 }} photo{{ (item.photos && item.photos.length > 1) ? 's' : '' }})</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- History counters -->
+        <div class="counters-grid three-cols">
+          <button type="button" class="stat-counter" :class="{ selected: historyFilter === 'all' }" @click="historyFilter = 'all'">
+            <span class="stat-value">{{ historique.length }}</span>
+            <span class="stat-label">Total</span>
+          </button>
+          <button type="button" class="stat-counter" :class="{ selected: historyFilter === 'Oui' }" @click="historyFilter = historyFilter === 'Oui' ? 'all' : 'Oui'">
+            <span class="stat-value tone-primary">{{ historyStats.termine }}</span>
+            <span class="stat-label">Terminé</span>
+          </button>
+          <button type="button" class="stat-counter" :class="{ selected: historyFilter === 'other' }" @click="historyFilter = historyFilter === 'other' ? 'all' : 'other'">
+            <span class="stat-value tone-amber">{{ historyStats.autres }}</span>
+            <span class="stat-label">En cours / Autres</span>
+          </button>
+        </div>
+
+        <div v-if="filteredHistorique.length === 0" class="empty-card">
+          <p class="empty-title">Aucun retour terrain</p>
+          <p class="empty-desc">Les suivis enregistrés apparaîtront ici dès la prochaine synchronisation.</p>
+        </div>
+
+        <div v-else class="list-surface">
+          <article v-for="(h, idx) in filteredHistorique" :key="(h.id || 'h') + '-' + idx" class="history-row">
+            <div class="history-time-col">
+              <span class="history-day">{{ formatHistoryDate(h.dateMaj).day }}</span>
+              <span class="history-hour">{{ formatHistoryDate(h.dateMaj).time }}</span>
+            </div>
+            <div class="history-body">
+              <div class="prestation-top">
+                <h3 class="prestation-name">{{ h.defunt || h.id }}</h3>
+                <span class="status-pill" :class="statusPillClass(h.statut)">{{ h.statut }}</span>
+              </div>
+              <div class="prestation-location">
+                <span v-if="h.client">{{ h.client }}</span>
+                <span v-if="h.cimetiere">· {{ h.cimetiere }}</span>
+              </div>
+              <p v-if="h.commentaire" class="history-comment">{{ h.commentaire }}</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING MATERIAL 3 SNACKBAR -->
+    <transition name="snackbar-fade">
+      <div v-if="snackbar.visible" class="snackbar" :class="snackbar.type" role="status" aria-live="polite">
+        <span>{{ snackbar.message }}</span>
+        <button type="button" class="snackbar-close" @click="snackbar.visible = false" aria-label="Fermer">×</button>
+      </div>
+    </transition>
+
+    <!-- MATERIAL 3 + iOS SAFE-AREA BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button
+        type="button"
+        class="nav-item"
+        :class="{ active: activeTab === 'prestations' }"
+        @click="activeTab = 'prestations'"
+      >
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span class="nav-label">Prestations</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        :class="{ active: activeTab === 'saisie' }"
+        @click="activeTab = 'saisie'"
+      >
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </span>
+        <span class="nav-label">Saisie</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        :class="{ active: activeTab === 'historique' }"
+        @click="activeTab = 'historique'"
+      >
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span v-if="queue.length > 0" class="nav-badge">{{ queue.length }}</span>
+        </span>
+        <span class="nav-label">Historique</span>
+      </button>
+    </nav>
+
+    <!-- ==================== BOTTOM SHEET : CIMETIÈRES ==================== -->
+    <transition name="sheet">
+      <div v-if="activeSheet === 'cimetiere'" class="sheet-backdrop" @click.self="activeSheet = null" role="dialog" aria-modal="true" aria-label="Filtrer par cimetière">
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Cimetières</h2>
+            <button type="button" class="text-action-btn" @click="filters.cimetiere = ''; activeSheet = null">Tous</button>
+          </div>
+          <div class="sheet-list">
+            <button
+              type="button"
+              class="sheet-option"
+              :class="{ selected: filters.cimetiere === '' }"
+              @click="filters.cimetiere = ''; activeSheet = null"
+            >
+              <span>Tous les cimetières</span>
+              <span class="sheet-count">{{ prestations.length }}</span>
+            </button>
+            <button
+              v-for="cim in uniqueCimetieres"
+              :key="cim"
+              type="button"
+              class="sheet-option"
+              :class="{ selected: filters.cimetiere === cim }"
+              @click="filters.cimetiere = cim; activeSheet = null"
+            >
+              <span>{{ cim }}</span>
+              <span class="sheet-count">{{ countByCimetiere(cim) }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== BOTTOM SHEET : FILTRES ==================== -->
+    <transition name="sheet">
+      <div v-if="activeSheet === 'filters'" class="sheet-backdrop" @click.self="activeSheet = null" role="dialog" aria-modal="true" aria-label="Filtres avancés">
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Filtres</h2>
+            <button type="button" class="text-action-btn" @click="resetFilters">Réinitialiser</button>
+          </div>
+
+          <div class="sheet-content">
+            <div class="form-section">
+              <label class="section-label" for="sheetClient">Client</label>
+              <select id="sheetClient" v-model="filters.client" class="m3-input">
+                <option value="">Tous les clients</option>
+                <option v-for="cl in uniqueClients" :key="cl" :value="cl">{{ cl }}</option>
+              </select>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label">Statut</label>
+              <div class="chips-select-grid">
+                <button
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: filters.statut === '' }"
+                  @click="filters.statut = ''"
+                >Tous</button>
+                <button
+                  v-for="st in allowedStatuses"
+                  :key="st"
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: filters.statut === st }"
+                  @click="filters.statut = filters.statut === st ? '' : st"
+                >{{ st }}</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label">Type de travail</label>
+              <div class="chips-select-grid">
+                <button
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: filters.travail === '' }"
+                  @click="filters.travail = ''"
+                >Tous</button>
+                <button
+                  v-for="tr in travailTypes"
+                  :key="tr"
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: filters.travail === tr }"
+                  @click="filters.travail = filters.travail === tr ? '' : tr"
+                >{{ tr }}</button>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn full-width" @click="activeSheet = null">
+              Voir {{ filteredPrestations.length }} prestation{{ filteredPrestations.length > 1 ? 's' : '' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== BOTTOM SHEET : PARAMÈTRES ==================== -->
+    <transition name="sheet">
+      <div v-if="activeSheet === 'settings'" class="sheet-backdrop" @click.self="activeSheet = null" role="dialog" aria-modal="true" aria-label="Paramètres">
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Paramètres</h2>
+            <button type="button" class="text-action-btn" @click="activeSheet = null">Fermer</button>
+          </div>
+
+          <form class="sheet-content" @submit.prevent="saveSettings">
+            <div class="form-section">
+              <label class="section-label">Apparence</label>
+              <div class="segmented-control" role="radiogroup" aria-label="Thème">
+                <button
+                  type="button"
+                  class="segment-btn"
+                  :class="{ active: theme === 'dark' }"
+                  @click="setTheme('dark')"
+                >Sombre</button>
+                <button
+                  type="button"
+                  class="segment-btn"
+                  :class="{ active: theme === 'light' }"
+                  @click="setTheme('light')"
+                >Clair</button>
+                <button
+                  type="button"
+                  class="segment-btn"
+                  :class="{ active: theme === 'system' }"
+                  @click="setTheme('system')"
+                >Système</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label" for="cfgUrl">URL Web App Apps Script (/exec)</label>
+              <input
+                id="cfgUrl"
+                v-model="settingsDraft.url"
+                type="url"
+                class="m3-input"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                required
+              >
+            </div>
+
+            <div class="form-section">
+              <label class="section-label" for="cfgToken">Jeton API (API_TOKEN)</label>
+              <input
+                id="cfgToken"
+                v-model="settingsDraft.token"
+                type="password"
+                class="m3-input"
+                placeholder="Jeton configuré dans ScriptProperties"
+                required
+              >
+            </div>
+
+            <div class="form-section">
+              <label class="section-label" for="cfgAgent">Nom de l'intervenant (optionnel)</label>
+              <input
+                id="cfgAgent"
+                v-model="settingsDraft.agent"
+                type="text"
+                class="m3-input"
+                placeholder="Ex : Charles"
+              >
+            </div>
+
+            <div class="sheet-footer-meta">{{ syncMetaLabel }}</div>
+
+            <button type="submit" class="primary-btn full-width">Enregistrer et synchroniser</button>
+          </form>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== PHOTO LIGHTBOX (Android PhotoDetailDialog style) ==================== -->
+    <transition name="snackbar-fade">
+      <div v-if="lightboxIndex !== null && pendingPhotos[lightboxIndex]" class="lightbox-overlay" @click.self="lightboxIndex = null" role="dialog" aria-modal="true" aria-label="Aperçu photo">
+        <button type="button" class="lightbox-close" @click="lightboxIndex = null" aria-label="Fermer">×</button>
+        <img :src="pendingPhotos[lightboxIndex].previewUrl" :alt="'Photo ' + (lightboxIndex + 1)" class="lightbox-img">
+        <div class="lightbox-bar">
+          <button type="button" class="lightbox-nav-btn" :disabled="lightboxIndex <= 0" @click="lightboxIndex--">Précédente</button>
+          <span>{{ lightboxIndex + 1 }} / {{ pendingPhotos.length }}</span>
+          <button type="button" class="lightbox-nav-btn" :disabled="lightboxIndex >= pendingPhotos.length - 1" @click="lightboxIndex++">Suivante</button>
+        </div>
+      </div>
+    </transition>
+  </div>
+
+  <script src="./vendor/vue.global.prod.js"></script>
+  <script src="./js/filters.js"></script>
+  <script src="./js/photos.js"></script>
+  <script src="./js/sms.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/suivi-controller.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

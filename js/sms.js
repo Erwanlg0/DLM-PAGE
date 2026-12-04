@@ -1,0 +1,72 @@
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.DlmSms = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function normalizeFrenchMobile(raw) {
+    if (!raw) {
+      return '';
+    }
+    const cleaned = String(raw).replace(/[\s.\-()]/g, '');
+    if (/^0[67]\d{8}$/.test(cleaned)) {
+      return '+33' + cleaned.substring(1);
+    }
+    if (/^\+33[67]\d{8}$/.test(cleaned)) {
+      return cleaned;
+    }
+    if (/^0033[67]\d{8}$/.test(cleaned)) {
+      return '+33' + cleaned.substring(4);
+    }
+    return '';
+  }
+
+  function buildSmsBody(prestation, statut, commentaire) {
+    const p = prestation || {};
+    const lines = ['DLM GRAVURE — Suivi prestation'];
+    if (p.nomDefunt) {
+      lines.push('Défunt : ' + p.nomDefunt);
+    }
+    if (p.cimetiere) {
+      lines.push('Cimetière : ' + p.cimetiere);
+    }
+    if (p.numeroDossier) {
+      lines.push('Dossier : ' + p.numeroDossier);
+    }
+    lines.push('Statut : ' + (statut || p.statut || 'À faire'));
+    if (commentaire && String(commentaire).trim()) {
+      lines.push('Remarque : ' + String(commentaire).trim());
+    }
+    return lines.join('\n');
+  }
+
+  function buildIosSmsUri(phoneRaw, body) {
+    const mobile = normalizeFrenchMobile(phoneRaw);
+    const encoded = encodeURIComponent(String(body || ''));
+    return 'sms:' + mobile + '&body=' + encoded;
+  }
+
+  function canWebShareFiles(files) {
+    if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') {
+      return false;
+    }
+    if (!Array.isArray(files) || files.length === 0) {
+      return false;
+    }
+    try {
+      return navigator.canShare({ files: files });
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  return {
+    normalizeFrenchMobile: normalizeFrenchMobile,
+    buildSmsBody: buildSmsBody,
+    buildIosSmsUri: buildIosSmsUri,
+    canWebShareFiles: canWebShareFiles
+  };
+});
