@@ -39,6 +39,7 @@
       const pendingPhotos = ref([]);
       const lightboxIndex = ref(null);
       const showFicheClient = ref(false);
+      const ficheViewMode = ref('html');
 
       const isSyncing = ref(false);
       const isSaving = ref(false);
@@ -448,7 +449,18 @@
 
       function openFicheClient() {
         if (!selectedPrestation.value) return;
+        ficheViewMode.value = selectedPrestation.value.fichePdfUrl ? 'pdf' : 'html';
         showFicheClient.value = true;
+      }
+
+      function pdfPreviewUrl(rawUrl) {
+        const s = String(rawUrl || '').trim();
+        if (!s) return '';
+        const match = /\/d\/([A-Za-z0-9_-]+)/.exec(s);
+        if (match && match[1]) {
+          return 'https://drive.google.com/file/d/' + match[1] + '/preview';
+        }
+        return s;
       }
 
       function printFicheClient() {
@@ -578,6 +590,7 @@
         pendingPhotos,
         lightboxIndex,
         showFicheClient,
+        ficheViewMode,
         isSyncing,
         isSaving,
         isFlushing,
@@ -628,6 +641,7 @@
         sharePendingPhotos,
         openFicheClient,
         printFicheClient,
+        pdfPreviewUrl,
         formatPrestationDate,
         defuntDatesLines,
         openSettings,

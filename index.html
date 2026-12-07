@@ -762,12 +762,33 @@
         <div class="fiche-toolbar">
           <h2 class="fiche-toolbar-title">Fiche client</h2>
           <div class="fiche-toolbar-actions">
-            <button type="button" class="primary-btn compact" @click="printFicheClient">Imprimer</button>
+            <button
+              v-if="selectedPrestation.fichePdfUrl"
+              type="button"
+              class="tonal-btn compact"
+              @click="ficheViewMode = ficheViewMode === 'pdf' ? 'html' : 'pdf'"
+            >{{ ficheViewMode === 'pdf' ? 'Vue Fiche' : 'Vue PDF' }}</button>
+            <a
+              v-if="selectedPrestation.fichePdfUrl"
+              :href="selectedPrestation.fichePdfUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="outlined-btn compact"
+            >Ouvrir PDF</a>
+            <button v-if="ficheViewMode !== 'pdf'" type="button" class="primary-btn compact" @click="printFicheClient">Imprimer</button>
             <button type="button" class="text-action-btn" @click="showFicheClient = false">Fermer</button>
           </div>
         </div>
 
-        <div class="fiche-scroll">
+        <div v-if="ficheViewMode === 'pdf' && selectedPrestation.fichePdfUrl" class="fiche-pdf-container">
+          <iframe
+            :src="pdfPreviewUrl(selectedPrestation.fichePdfUrl)"
+            title="Fiche client PDF (2 pages)"
+            class="fiche-pdf-frame"
+          ></iframe>
+        </div>
+
+        <div v-else class="fiche-scroll">
           <div class="fiche-document">
             <section class="fiche-page fiche-summary-page">
               <div class="fiche-summary-header">

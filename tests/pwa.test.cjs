@@ -93,7 +93,7 @@ async function runTests() {
   };
   const storage = require('../js/storage.js');
   const oldUrl = 'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec';
-  const newUrl = 'https://script.google.com/macros/s/AKfycbyp54YG7kfHCYyLSspW01F_riXEnX82HCPrhQqWLSzkuP4_CxY2vGClA8U2bAO0R2BuMQ/exec';
+  const newUrl = 'https://script.google.com/macros/s/AKfycbwJ9ws6UYA2F2u6fJAztoMGhf8c9ZQIilocKn1bPxJt13_xVxWF1tiznIVU78OHmMWjjQ/exec';
   storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: oldUrl, token: 'tok-keep', agent: 'Charles' });
   const migrated = storage.loadConfig();
   assert.equal(migrated.url, newUrl);
