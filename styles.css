@@ -1392,3 +1392,198 @@ textarea.m3-input {
 .lightbox-nav-btn:disabled {
   opacity: 0.35;
 }
+
+/* ==================== FICHE CLIENT IMPRIMABLE ==================== */
+.summary-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.primary-btn.compact {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.fiche-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.fiche-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.fiche-toolbar-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fiche-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fiche-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+
+.fiche-document {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fiche-page {
+  background: #ffffff;
+  color: #111827;
+  border-radius: 12px;
+  padding: 22px 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+}
+
+.fiche-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.fiche-summary-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.fiche-montant {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.fiche-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fiche-table th,
+.fiche-table td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.fiche-table th {
+  width: 38%;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.fiche-prestations-cell {
+  white-space: pre-line;
+}
+
+.fiche-bt-page {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.fiche-bt-header {
+  margin-bottom: 24px;
+}
+
+.fiche-bt-company {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.fiche-bt-brand {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.fiche-bt-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  margin-bottom: 24px;
+}
+
+.fiche-bt-engraving-label {
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.fiche-bt-engraving {
+  text-align: center;
+  padding: 18px 8px 28px;
+}
+
+.fiche-bt-defunt,
+.fiche-bt-dates {
+  font-size: 24px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .app-shell > *:not(.fiche-overlay) {
+    display: none !important;
+  }
+
+  .fiche-overlay {
+    position: static !important;
+    background: #ffffff !important;
+  }
+
+  .fiche-toolbar {
+    display: none !important;
+  }
+
+  .fiche-scroll {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .fiche-page {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 12mm 10mm !important;
+  }
+
+  .fiche-summary-page {
+    page-break-after: always;
+    break-after: page;
+  }
+}

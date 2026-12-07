@@ -257,7 +257,10 @@
                 <h2 class="summary-title">{{ selectedPrestation.nomDefunt || '(Sans nom)' }}</h2>
                 <p v-if="selectedPrestation.datesDefunt" class="summary-dates">{{ selectedPrestation.datesDefunt }}</p>
               </div>
-              <button type="button" class="text-action-btn" @click="activeTab = 'prestations'">Changer</button>
+              <div class="summary-header-actions">
+                <button type="button" class="tonal-btn compact" @click="openFicheClient">Fiche client</button>
+                <button type="button" class="text-action-btn" @click="activeTab = 'prestations'">Changer</button>
+              </div>
             </div>
 
             <div class="summary-grid">
@@ -274,14 +277,19 @@
               </div>
               <div class="summary-item">
                 <span class="summary-label">Cimetière</span>
-                <span class="summary-value">
-                  {{ selectedPrestation.cimetiere || '—' }}
-                  <span v-if="selectedPrestation.emplacement"> · {{ selectedPrestation.emplacement }}</span>
-                </span>
+                <span class="summary-value">{{ selectedPrestation.cimetiere || '—' }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Emplacement</span>
+                <span class="summary-value">{{ selectedPrestation.emplacement || '—' }}</span>
               </div>
               <div v-if="selectedPrestation.numeroDossier" class="summary-item">
                 <span class="summary-label">Dossier</span>
                 <span class="summary-value">{{ selectedPrestation.numeroDossier }}</span>
+              </div>
+              <div v-if="selectedPrestation.typeSepulture" class="summary-item">
+                <span class="summary-label">Sépulture</span>
+                <span class="summary-value">{{ selectedPrestation.typeSepulture }}</span>
               </div>
               <div class="summary-item">
                 <span class="summary-label">Travail</span>
@@ -744,6 +752,112 @@
           <button type="button" class="lightbox-nav-btn" :disabled="lightboxIndex <= 0" @click="lightboxIndex--">Précédente</button>
           <span>{{ lightboxIndex + 1 }} / {{ pendingPhotos.length }}</span>
           <button type="button" class="lightbox-nav-btn" :disabled="lightboxIndex >= pendingPhotos.length - 1" @click="lightboxIndex++">Suivante</button>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== FICHE CLIENT IMPRIMABLE ==================== -->
+    <transition name="sheet">
+      <div v-if="showFicheClient && selectedPrestation" class="fiche-overlay" @click.self="showFicheClient = false" role="dialog" aria-modal="true" aria-label="Fiche client">
+        <div class="fiche-toolbar">
+          <h2 class="fiche-toolbar-title">Fiche client</h2>
+          <div class="fiche-toolbar-actions">
+            <button type="button" class="primary-btn compact" @click="printFicheClient">Imprimer</button>
+            <button type="button" class="text-action-btn" @click="showFicheClient = false">Fermer</button>
+          </div>
+        </div>
+
+        <div class="fiche-scroll">
+          <div class="fiche-document">
+            <section class="fiche-page fiche-summary-page">
+              <div class="fiche-summary-header">
+                <h3>Fiche de prestation</h3>
+                <span v-if="selectedPrestation.montant" class="fiche-montant">{{ selectedPrestation.montant }} €</span>
+              </div>
+              <table class="fiche-table">
+                <tbody>
+                  <tr>
+                    <th>Client</th>
+                    <td>
+                      {{ selectedPrestation.client || '—' }}
+                      <span v-if="selectedPrestation.telephoneClient"> · {{ selectedPrestation.telephoneClient }}</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Date de prestation</th>
+                    <td>{{ formatPrestationDate(selectedPrestation.date) || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Cimetière</th>
+                    <td>{{ selectedPrestation.cimetiere || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Défunt</th>
+                    <td>
+                      {{ selectedPrestation.nomDefunt || '—' }}
+                      <span v-if="selectedPrestation.datesDefunt"> ({{ selectedPrestation.datesDefunt }})</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>N° Dossier</th>
+                    <td>{{ selectedPrestation.numeroDossier || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Emplacement</th>
+                    <td>{{ selectedPrestation.emplacement || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Type de sépulture</th>
+                    <td>{{ selectedPrestation.typeSepulture || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Gravure (QTT)</th>
+                    <td>{{ selectedPrestation.gravureQtt || 0 }}</td>
+                  </tr>
+                  <tr>
+                    <th>Rechampissage (QTT)</th>
+                    <td>{{ selectedPrestation.rechampissageQtt || 0 }}</td>
+                  </tr>
+                  <tr>
+                    <th>Nettoyage</th>
+                    <td>{{ selectedPrestation.nettoyage ? 'Oui' : 'Non' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Motifs</th>
+                    <td>{{ selectedPrestation.motifs || '—' }}</td>
+                  </tr>
+                  <tr>
+                    <th>Prestations</th>
+                    <td class="fiche-prestations-cell">{{ selectedPrestation.prestations || workSummaryFor(selectedPrestation) || '—' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="fiche-page fiche-bt-page">
+              <div class="fiche-bt-header">
+                <div class="fiche-bt-brand">
+                  <div class="fiche-bt-company">DLM GRAVURE</div>
+                  <div><strong>Contact :</strong> 07 82 55 96 63</div>
+                  <div>Siège Social : 15 rue des framboisiers</div>
+                  <div>93290 Tremblay-en-France</div>
+                </div>
+              </div>
+
+              <div class="fiche-bt-fields">
+                <div><strong>CIMETIERE :</strong> <em>{{ selectedPrestation.cimetiere || '—' }}</em></div>
+                <div v-if="selectedPrestation.emplacement"><strong>EMPLACEMENT :</strong> {{ selectedPrestation.emplacement }}</div>
+                <div><strong>CLIENT :</strong> <strong>{{ selectedPrestation.client || '—' }}</strong></div>
+                <div><strong>N° DOSSIER :</strong> {{ selectedPrestation.numeroDossier || '—' }}</div>
+              </div>
+
+              <div class="fiche-bt-engraving-label">GRAVURE :</div>
+              <div class="fiche-bt-engraving">
+                <div v-if="selectedPrestation.nomDefunt" class="fiche-bt-defunt">{{ selectedPrestation.nomDefunt }}</div>
+                <div v-for="(line, idx) in defuntDatesLines(selectedPrestation.datesDefunt)" :key="idx" class="fiche-bt-dates">{{ line }}</div>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </transition>

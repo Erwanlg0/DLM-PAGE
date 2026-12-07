@@ -5,6 +5,18 @@
   const THEME_KEY = 'dlm_gravure_theme_v1';
   const DB_NAME = 'dlm_gravure_db_v1';
   const DB_VERSION = 1;
+  const SCRIPT_URL_MIGRATIONS = {
+    'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec':
+      'https://script.google.com/macros/s/AKfycbyp54YG7kfHCYyLSspW01F_riXEnX82HCPrhQqWLSzkuP4_CxY2vGClA8U2bAO0R2BuMQ/exec'
+  };
+
+  function migrateScriptUrl(rawUrl) {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) {
+      return '';
+    }
+    return SCRIPT_URL_MIGRATIONS[trimmed] || trimmed;
+  }
 
   function loadTheme() {
     try {
@@ -34,11 +46,21 @@
         return { url: '', token: '', agent: '' };
       }
       const parsed = JSON.parse(raw);
-      return {
-        url: String(parsed.url || '').trim(),
+      const rawUrl = String(parsed.url || '').trim();
+      const migratedUrl = migrateScriptUrl(rawUrl);
+      const cfg = {
+        url: migratedUrl,
         token: String(parsed.token || '').trim(),
         agent: String(parsed.agent || '').trim()
       };
+      if (migratedUrl !== rawUrl) {
+        try {
+          saveConfig(cfg);
+        } catch (_err) {
+          // Ignore storage write failures during migration
+        }
+      }
+      return cfg;
     } catch (_err) {
       return { url: '', token: '', agent: '' };
     }
@@ -119,9 +141,10 @@
     });
   }
 
-  root.DlmStorage = {
+  const apiObj = {
     loadConfig: loadConfig,
     saveConfig: saveConfig,
+    migrateScriptUrl: migrateScriptUrl,
     loadTheme: loadTheme,
     saveTheme: saveTheme,
     saveSnapshot: saveSnapshot,
@@ -130,4 +153,8 @@
     listQueue: listQueue,
     removeQueueItem: removeQueueItem
   };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = apiObj;
+  }
+  root.DlmStorage = apiObj;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

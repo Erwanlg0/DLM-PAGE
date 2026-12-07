@@ -38,6 +38,7 @@
       const selectedPrestation = ref(null);
       const pendingPhotos = ref([]);
       const lightboxIndex = ref(null);
+      const showFicheClient = ref(false);
 
       const isSyncing = ref(false);
       const isSaving = ref(false);
@@ -445,6 +446,36 @@
         }
       }
 
+      function openFicheClient() {
+        if (!selectedPrestation.value) return;
+        showFicheClient.value = true;
+      }
+
+      function printFicheClient() {
+        if (typeof window !== 'undefined' && typeof window.print === 'function') {
+          window.print();
+        }
+      }
+
+      function formatPrestationDate(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+        if (isoMatch) {
+          const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+          if (!isNaN(d.getTime())) {
+            return d.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+          }
+        }
+        return s;
+      }
+
+      function defuntDatesLines(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return [];
+        return s.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      }
+
       function openSettings() {
         settingsDraft.url = config.url;
         settingsDraft.token = config.token;
@@ -481,6 +512,7 @@
       function handleKeyDown(e) {
         if (e.key === 'Escape') {
           if (lightboxIndex.value !== null) lightboxIndex.value = null;
+          else if (showFicheClient.value) showFicheClient.value = false;
           else if (activeSheet.value !== null) activeSheet.value = null;
         }
       }
@@ -545,6 +577,7 @@
         selectedPrestation,
         pendingPhotos,
         lightboxIndex,
+        showFicheClient,
         isSyncing,
         isSaving,
         isFlushing,
@@ -593,6 +626,10 @@
         flushQueue,
         openSms,
         sharePendingPhotos,
+        openFicheClient,
+        printFicheClient,
+        formatPrestationDate,
+        defuntDatesLines,
         openSettings,
         saveSettings,
         setTheme

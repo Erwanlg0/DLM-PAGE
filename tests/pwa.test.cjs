@@ -84,6 +84,23 @@ async function runTests() {
   assert.equal(parsedBody.token, 'tok-1');
 
   await offlineSuivi();
+
+  // 5. Storage migrates old Apps Script URL to the new deployment URL automatically
+  const storageStore = {};
+  globalThis.localStorage = {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(storageStore, k) ? storageStore[k] : null),
+    setItem: (k, v) => { storageStore[k] = String(v); }
+  };
+  const storage = require('../js/storage.js');
+  const oldUrl = 'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec';
+  const newUrl = 'https://script.google.com/macros/s/AKfycbyp54YG7kfHCYyLSspW01F_riXEnX82HCPrhQqWLSzkuP4_CxY2vGClA8U2bAO0R2BuMQ/exec';
+  storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: oldUrl, token: 'tok-keep', agent: 'Charles' });
+  const migrated = storage.loadConfig();
+  assert.equal(migrated.url, newUrl);
+  assert.equal(migrated.token, 'tok-keep');
+  assert.equal(migrated.agent, 'Charles');
+  assert.equal(JSON.parse(storageStore.dlm_gravure_config_v1).url, newUrl);
+
   console.log('pwa/tests/pwa.test.cjs: ALL TESTS PASSED');
 }
 
