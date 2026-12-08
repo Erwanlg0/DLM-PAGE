@@ -60,11 +60,28 @@ async function runTests() {
   assert.ok(body.includes('DUPONT Jean'));
   assert.ok(body.includes('Statut : Oui'));
 
+  const bodyWithPhoto = sms.buildSmsBody(sample[0], 'Oui', 'Gravure terminée', ['https://drive.google.com/file/d/abc/view']);
+  assert.ok(bodyWithPhoto.includes('Photo : https://drive.google.com/file/d/abc/view'));
+
+  const shareable = photos.toShareableFile({
+    mimeType: 'image/jpeg',
+    dataBase64: Buffer.from('hello').toString('base64')
+  }, 0);
+  assert.ok(shareable);
+  assert.equal(shareable.name, 'photo_1.jpg');
+  assert.equal(shareable.type, 'image/jpeg');
+
   const iosUri = sms.buildIosSmsUri('06 26 14 51 93', body);
   assert.ok(iosUri.startsWith('sms:+33626145193&body='));
 
   const fallbackUri = sms.buildIosSmsUri('01 48 60 12 34', body);
   assert.ok(fallbackUri.startsWith('sms:&body='));
+
+  const waUri = sms.buildWhatsAppUri('06 26 14 51 93', body);
+  assert.ok(waUri.startsWith('https://wa.me/33626145193?text='));
+
+  const waFallback = sms.buildWhatsAppUri('01 48 60 12 34', body);
+  assert.ok(waFallback.startsWith('https://wa.me/?text='));
 
   // 4. API client uses text/plain;charset=utf-8 to avoid Apps Script CORS preflight
   let capturedReq = null;

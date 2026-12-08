@@ -24,7 +24,7 @@
     return '';
   }
 
-  function buildSmsBody(prestation, statut, commentaire) {
+  function buildSmsBody(prestation, statut, commentaire, photoUrls) {
     const p = prestation || {};
     const lines = ['DLM GRAVURE — Suivi prestation'];
     if (p.nomDefunt) {
@@ -40,6 +40,11 @@
     if (commentaire && String(commentaire).trim()) {
       lines.push('Remarque : ' + String(commentaire).trim());
     }
+    if (Array.isArray(photoUrls) && photoUrls.length === 1) {
+      lines.push('Photo : ' + photoUrls[0]);
+    } else if (Array.isArray(photoUrls) && photoUrls.length > 1) {
+      lines.push('Photos :\n' + photoUrls.join('\n'));
+    }
     return lines.join('\n');
   }
 
@@ -47,6 +52,15 @@
     const mobile = normalizeFrenchMobile(phoneRaw);
     const encoded = encodeURIComponent(String(body || ''));
     return 'sms:' + mobile + '&body=' + encoded;
+  }
+
+  function buildWhatsAppUri(phoneRaw, body) {
+    const mobile = normalizeFrenchMobile(phoneRaw);
+    const waDigits = mobile ? mobile.replace(/^\+/, '') : '';
+    const encoded = encodeURIComponent(String(body || ''));
+    return waDigits
+      ? 'https://wa.me/' + waDigits + '?text=' + encoded
+      : 'https://wa.me/?text=' + encoded;
   }
 
   function canWebShareFiles(files) {
@@ -67,6 +81,7 @@
     normalizeFrenchMobile: normalizeFrenchMobile,
     buildSmsBody: buildSmsBody,
     buildIosSmsUri: buildIosSmsUri,
+    buildWhatsAppUri: buildWhatsAppUri,
     canWebShareFiles: canWebShareFiles
   };
 });

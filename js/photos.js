@@ -72,6 +72,10 @@
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Impossible de préparer la photo.'));
+            return;
+          }
           ctx.drawImage(img, 0, 0, w, h);
           const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
           const base64 = dataUrl.substring(dataUrl.indexOf('base64,') + 7);
@@ -90,6 +94,27 @@
     });
   }
 
+  function toShareableFile(photo, index) {
+    if (!photo) {
+      return null;
+    }
+    if (photo.dataBase64 && typeof atob === 'function' && typeof File === 'function') {
+      try {
+        const binary = atob(photo.dataBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const mimeType = photo.mimeType || 'image/jpeg';
+        const ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
+        return new File([bytes], 'photo_' + ((index || 0) + 1) + '.' + ext, { type: mimeType });
+      } catch (_err) {
+        // Fallback to original file below
+      }
+    }
+    return photo.file || null;
+  }
+
   return {
     MAX_PHOTOS: MAX_PHOTOS,
     MAX_DIMENSION: MAX_DIMENSION,
@@ -97,6 +122,7 @@
     splitPhotoUrls: splitPhotoUrls,
     isPhotoExpired: isPhotoExpired,
     formatExpirationInfo: formatExpirationInfo,
-    compressImageFile: compressImageFile
+    compressImageFile: compressImageFile,
+    toShareableFile: toShareableFile
   };
 });

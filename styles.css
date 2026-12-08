@@ -844,11 +844,12 @@ textarea.m3-input {
 
 .secondary-actions-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .secondary-actions-row > button {
-  flex: 1;
+  flex: 1 1 130px;
 }
 
 .primary-btn,
