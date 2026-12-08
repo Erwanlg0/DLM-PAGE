@@ -779,18 +779,7 @@
               >
             </div>
 
-            <div class="form-section">
-              <label class="section-label" for="cfgVersion">Version de l'application</label>
-              <input
-                id="cfgVersion"
-                v-model="settingsDraft.version"
-                type="text"
-                class="m3-input"
-                placeholder="Ex : 1.0.18"
-              >
-            </div>
-
-            <div class="sheet-footer-meta">{{ syncMetaLabel }}</div>
+            <div class="sheet-footer-meta">Version {{ appVersion }} · {{ syncMetaLabel }}</div>
 
             <button type="submit" class="primary-btn full-width">Enregistrer et synchroniser</button>
           </form>

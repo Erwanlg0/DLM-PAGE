@@ -5,7 +5,7 @@
   const THEME_KEY = 'dlm_gravure_theme_v1';
   const DB_NAME = 'dlm_gravure_db_v1';
   const DB_VERSION = 1;
-  const DEFAULT_APP_VERSION = '1.0.20';
+  const DEFAULT_APP_VERSION = '1.0.21';
   const CURRENT_SCRIPT_URL =
     'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec';
   const SCRIPT_URL_MIGRATIONS = {
@@ -57,7 +57,7 @@
         url: migratedUrl,
         token: String(parsed.token || '').trim(),
         agent: String(parsed.agent || '').trim(),
-        version: String(parsed.version || '').trim() || DEFAULT_APP_VERSION
+        version: DEFAULT_APP_VERSION
       };
       if (migratedUrl !== rawUrl) {
         try {
@@ -76,8 +76,7 @@
     localStorage.setItem(CONFIG_KEY, JSON.stringify({
       url: String((cfg && cfg.url) || '').trim(),
       token: String((cfg && cfg.token) || '').trim(),
-      agent: String((cfg && cfg.agent) || '').trim(),
-      version: String((cfg && cfg.version) || '').trim()
+      agent: String((cfg && cfg.agent) || '').trim()
     }));
   }
 

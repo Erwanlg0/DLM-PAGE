@@ -168,7 +168,7 @@ async function runTests() {
   assert.equal(storage.loadConfig().version, storage.DEFAULT_APP_VERSION);
 
   storage.saveConfig({ url: newUrl, token: 'tok-keep', agent: 'Charles', version: '2.1.0' });
-  assert.equal(storage.loadConfig().version, '2.1.0');
+  assert.equal(storage.loadConfig().version, storage.DEFAULT_APP_VERSION);
 
   console.log('pwa/tests/pwa.test.cjs: ALL TESTS PASSED');
 }
