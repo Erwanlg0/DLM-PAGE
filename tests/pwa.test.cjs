@@ -58,7 +58,8 @@ async function runTests() {
   const body = sms.buildSmsBody(sample[0], 'Oui', 'Gravure terminée');
   assert.ok(body.includes('DLM GRAVURE'));
   assert.ok(body.includes('DUPONT Jean'));
-  assert.ok(body.includes('Statut : Oui'));
+  assert.ok(body.includes('Statut : Effectué'));
+  assert.ok(!body.includes('Statut : Oui'));
 
   const bodyWithPhoto = sms.buildSmsBody(sample[0], 'Oui', 'Gravure terminée', ['https://drive.google.com/file/d/abc/view']);
   assert.ok(bodyWithPhoto.includes('Photo : https://drive.google.com/file/d/abc/view'));
@@ -164,6 +165,10 @@ async function runTests() {
 
   storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: prevUrl, token: 'tok-keep', agent: 'Charles' });
   assert.equal(storage.loadConfig().url, newUrl);
+  assert.equal(storage.loadConfig().version, storage.DEFAULT_APP_VERSION);
+
+  storage.saveConfig({ url: newUrl, token: 'tok-keep', agent: 'Charles', version: '2.1.0' });
+  assert.equal(storage.loadConfig().version, '2.1.0');
 
   console.log('pwa/tests/pwa.test.cjs: ALL TESTS PASSED');
 }

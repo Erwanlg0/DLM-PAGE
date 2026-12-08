@@ -67,7 +67,8 @@
       const settingsDraft = reactive({
         url: config.url,
         token: config.token,
-        agent: config.agent
+        agent: config.agent,
+        version: config.version || DlmStorage.DEFAULT_APP_VERSION
       });
 
       const snackbar = reactive({
@@ -656,6 +657,7 @@
         settingsDraft.url = config.url;
         settingsDraft.token = config.token;
         settingsDraft.agent = config.agent;
+        settingsDraft.version = config.version || DlmStorage.DEFAULT_APP_VERSION;
         activeSheet.value = 'settings';
       }
 
@@ -663,6 +665,7 @@
         config.url = settingsDraft.url.trim();
         config.token = settingsDraft.token.trim();
         config.agent = settingsDraft.agent.trim();
+        config.version = settingsDraft.version.trim() || DlmStorage.DEFAULT_APP_VERSION;
         DlmStorage.saveConfig(config);
         activeSheet.value = null;
         refreshFromServer();

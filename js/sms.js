@@ -24,6 +24,14 @@
     return '';
   }
 
+  function formatSmsStatut(statut) {
+    const raw = statut ? String(statut).trim() : '';
+    if (!raw) {
+      return 'À faire';
+    }
+    return raw.toLowerCase() === 'oui' ? 'Effectué' : raw;
+  }
+
   function buildSmsBody(prestation, statut, commentaire, photoUrls) {
     const p = prestation || {};
     const lines = ['DLM GRAVURE — Suivi prestation'];
@@ -36,7 +44,7 @@
     if (p.numeroDossier) {
       lines.push('Dossier : ' + p.numeroDossier);
     }
-    lines.push('Statut : ' + (statut || p.statut || 'À faire'));
+    lines.push('Statut : ' + formatSmsStatut(statut || p.statut));
     if (commentaire && String(commentaire).trim()) {
       lines.push('Remarque : ' + String(commentaire).trim());
     }
