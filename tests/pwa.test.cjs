@@ -77,6 +77,20 @@ async function runTests() {
   const fallbackUri = sms.buildIosSmsUri('01 48 60 12 34', body);
   assert.ok(fallbackUri.startsWith('sms:&body='));
 
+  const androidSmsUri = sms.buildSmsUri('06 26 14 51 93', body, 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36');
+  assert.ok(androidSmsUri.startsWith('sms:+33626145193?body='));
+
+  const iosSmsUri = sms.buildSmsUri('06 26 14 51 93', body, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
+  assert.ok(iosSmsUri.startsWith('sms:+33626145193&body='));
+
+  const emptySmsAndroid = sms.buildSmsUri('', body, 'Mozilla/5.0 (Linux; Android 15)');
+  assert.ok(emptySmsAndroid.startsWith('sms:?body='));
+
+  const emptySmsIos = sms.buildSmsUri('01 48 60 12 34', body, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
+  assert.ok(emptySmsIos.startsWith('sms:?body='));
+
+  assert.equal(typeof sms.canWebShare(), 'boolean');
+
   const waUri = sms.buildWhatsAppUri('06 26 14 51 93', body);
   assert.ok(waUri.startsWith('https://wa.me/33626145193?text='));
 

@@ -432,13 +432,21 @@
         }
       }
 
-      async function shareWithFiles(files, targetLabel) {
+      function copyMobileToClipboard(targetLabel) {
+        if (!selectedPrestation.value) return;
         const mobile = DlmSms.normalizeFrenchMobile(selectedPrestation.value.telephoneClient);
-        if (mobile && targetLabel && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        if (mobile && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          const hint = targetLabel
+            ? 'Numéro ' + mobile + ' copié — choisissez ' + targetLabel + '.'
+            : 'Numéro ' + mobile + ' copié dans le presse-papiers.';
           navigator.clipboard.writeText(mobile).then(function () {
-            showSnackbar('Numéro ' + mobile + ' copié — choisissez ' + targetLabel + ' pour envoyer avec la photo.', 'success', 4000);
+            showSnackbar(hint, 'success', 4000);
           }).catch(function () {});
         }
+      }
+
+      async function shareWithFiles(files, targetLabel) {
+        copyMobileToClipboard(targetLabel);
         await navigator.share({
           title: 'DLM GRAVURE',
           text: DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire),
@@ -446,11 +454,28 @@
         });
       }
 
+      function openDirectSms() {
+        if (!selectedPrestation.value) return;
+        const photoUrls = existingPhotosExpired.value ? [] : existingPhotoUrls.value;
+        const body = DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire, photoUrls);
+        window.location.href = DlmSms.buildSmsUri(selectedPrestation.value.telephoneClient, body);
+      }
+
+      function openDirectWhatsApp() {
+        if (!selectedPrestation.value) return;
+        const photoUrls = existingPhotosExpired.value ? [] : existingPhotoUrls.value;
+        const body = DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire, photoUrls);
+        window.open(
+          DlmSms.buildWhatsAppUri(selectedPrestation.value.telephoneClient, body),
+          '_blank',
+          'noopener,noreferrer'
+        );
+      }
+
       async function openSms(channel) {
         if (!selectedPrestation.value) return;
         const targetChannel = channel === 'whatsapp' ? 'whatsapp' : 'sms';
         const files = getShareablePendingFiles();
-        const photoUrls = existingPhotosExpired.value ? [] : existingPhotoUrls.value;
         if (files.length > 0 && DlmSms.canWebShareFiles(files)) {
           try {
             await shareWithFiles(files, targetChannel === 'whatsapp' ? 'WhatsApp' : 'Messages');
@@ -461,26 +486,58 @@
             }
           }
         }
-        const body = DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire, photoUrls);
         if (targetChannel === 'whatsapp') {
-          window.open(
-            DlmSms.buildWhatsAppUri(selectedPrestation.value.telephoneClient, body),
-            '_blank',
-            'noopener,noreferrer'
-          );
+          openDirectWhatsApp();
           return;
         }
-        window.location.href = DlmSms.buildIosSmsUri(selectedPrestation.value.telephoneClient, body);
+        openDirectSms();
       }
 
-      async function sharePendingPhotos() {
+      async function sharePrestation() {
+        if (!selectedPrestation.value) return;
         const files = getShareablePendingFiles();
-        if (!DlmSms.canWebShareFiles(files)) return;
-        try {
-          await shareWithFiles(files, '');
-        } catch (_ignored) {
-          // User cancelled native iOS share sheet
+        if (files.length > 0 && DlmSms.canWebShareFiles(files)) {
+          try {
+            await shareWithFiles(files, '');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+          }
         }
+        if (DlmSms.canWebShare()) {
+          const photoUrls = existingPhotosExpired.value ? [] : existingPhotoUrls.value;
+          const body = DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire, photoUrls);
+          copyMobileToClipboard('');
+          try {
+            await navigator.share({
+              title: 'DLM GRAVURE',
+              text: body
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+        activeSheet.value = 'share';
+      }
+
+      async function copyShareBody() {
+        if (!selectedPrestation.value) return;
+        const photoUrls = existingPhotosExpired.value ? [] : existingPhotoUrls.value;
+        const body = DlmSms.buildSmsBody(selectedPrestation.value, form.statut, form.commentaire, photoUrls);
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(body);
+            showSnackbar('Message copié dans le presse-papiers.', 'success');
+          } catch (_err) {
+            showSnackbar('Impossible de copier automatiquement.', 'error');
+          }
+        }
+        activeSheet.value = null;
       }
 
       function openFicheClient() {
@@ -674,7 +731,10 @@
         handleSaveSuivi,
         flushQueue,
         openSms,
-        sharePendingPhotos,
+        openDirectSms,
+        openDirectWhatsApp,
+        sharePrestation,
+        copyShareBody,
         openFicheClient,
         printFicheClient,
         pdfPreviewUrl,

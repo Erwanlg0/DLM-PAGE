@@ -48,6 +48,23 @@
     return lines.join('\n');
   }
 
+  function isIosUserAgent(userAgent) {
+    const ua = userAgent !== undefined
+      ? String(userAgent || '')
+      : (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '');
+    return /iPad|iPhone|iPod/i.test(ua);
+  }
+
+  function buildSmsUri(phoneRaw, body, userAgent) {
+    const mobile = normalizeFrenchMobile(phoneRaw);
+    const encoded = encodeURIComponent(String(body || ''));
+    if (!mobile) {
+      return 'sms:?body=' + encoded;
+    }
+    const separator = isIosUserAgent(userAgent) ? '&' : '?';
+    return 'sms:' + mobile + separator + 'body=' + encoded;
+  }
+
   function buildIosSmsUri(phoneRaw, body) {
     const mobile = normalizeFrenchMobile(phoneRaw);
     const encoded = encodeURIComponent(String(body || ''));
@@ -61,6 +78,10 @@
     return waDigits
       ? 'https://wa.me/' + waDigits + '?text=' + encoded
       : 'https://wa.me/?text=' + encoded;
+  }
+
+  function canWebShare() {
+    return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   }
 
   function canWebShareFiles(files) {
@@ -80,8 +101,11 @@
   return {
     normalizeFrenchMobile: normalizeFrenchMobile,
     buildSmsBody: buildSmsBody,
+    isIosUserAgent: isIosUserAgent,
+    buildSmsUri: buildSmsUri,
     buildIosSmsUri: buildIosSmsUri,
     buildWhatsAppUri: buildWhatsAppUri,
+    canWebShare: canWebShare,
     canWebShareFiles: canWebShareFiles
   };
 });
