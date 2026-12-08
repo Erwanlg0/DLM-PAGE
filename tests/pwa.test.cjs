@@ -17,12 +17,12 @@ async function runTests() {
     {
       id: '1', nomDefunt: 'DUPONT Jean', datesDefunt: '1944 - 2025', client: 'PF Martin',
       cimetiere: 'Villepinte', gravureQtt: 14, rechampissageQtt: 0, nettoyage: false,
-      motifs: 'Croix', statut: 'À faire'
+      motifs: 'Croix', statut: 'À faire', prioritaire: false
     },
     {
       id: '2', nomDefunt: 'DURAND Marie', datesDefunt: '1938 - 2024', client: 'PF Leroy',
       cimetiere: 'Aulnay', gravureQtt: 0, rechampissageQtt: 8, nettoyage: true,
-      motifs: '', statut: 'Oui'
+      motifs: '', statut: 'Oui', prioritaire: true
     }
   ];
 
@@ -32,6 +32,15 @@ async function runTests() {
   assert.equal(filters.filterPrestations(sample, { travail: 'Nettoyage' }).length, 1);
   assert.equal(filters.filterPrestations(sample, { travail: 'Motifs' }).length, 1);
   assert.equal(filters.filterPrestations(sample, { search: 'aulnay' }).length, 1);
+  assert.equal(filters.filterPrestations(sample, { prioritaireOnly: true }).length, 1);
+  assert.deepEqual(
+    filters.filterPrestations([
+      { id: 'a', nomDefunt: 'Normal', statut: 'À faire', prioritaire: false },
+      { id: 'b', nomDefunt: 'Urgent Fini', statut: 'Oui', prioritaire: true },
+      { id: 'c', nomDefunt: 'Urgent Actif', statut: 'À faire', prioritaire: true }
+    ], {}).map((item) => item.id),
+    ['c', 'a', 'b']
+  );
   assert.deepEqual(filters.extractUniqueSorted(sample, 'client'), ['PF Leroy', 'PF Martin']);
   assert.equal(
     filters.buildWorkSummary(sample[0]),

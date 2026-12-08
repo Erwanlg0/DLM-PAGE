@@ -5,7 +5,7 @@
   const THEME_KEY = 'dlm_gravure_theme_v1';
   const DB_NAME = 'dlm_gravure_db_v1';
   const DB_VERSION = 1;
-  const DEFAULT_APP_VERSION = '1.0.21';
+  const DEFAULT_APP_VERSION = '1.0.32';
   const CURRENT_SCRIPT_URL =
     'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec';
   const SCRIPT_URL_MIGRATIONS = {

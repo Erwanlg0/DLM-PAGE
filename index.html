@@ -110,6 +110,15 @@
 
           <button
             type="button"
+            class="outlined-action-btn urgent-filter-btn"
+            :class="{ active: filters.prioritaireOnly }"
+            @click="filters.prioritaireOnly = !filters.prioritaireOnly"
+          >
+            <span>Urgent</span>
+          </button>
+
+          <button
+            type="button"
             class="outlined-action-btn"
             :class="{ active: activeExtraFilterCount > 0 }"
             @click="activeSheet = 'filters'"
@@ -180,6 +189,9 @@
             <button v-if="filters.travail" type="button" class="filter-chip" @click="filters.travail = ''">
               {{ filters.travail }} ×
             </button>
+            <button v-if="filters.prioritaireOnly" type="button" class="filter-chip urgent-chip" @click="filters.prioritaireOnly = false">
+              Urgent ×
+            </button>
             <button type="button" class="text-action-btn" @click="resetFilters">Tout effacer</button>
           </div>
         </div>
@@ -208,11 +220,15 @@
             v-for="p in filteredPrestations"
             :key="p.id"
             class="prestation-row"
+            :class="{ 'is-urgent': p.prioritaire && p.statut !== 'Oui' }"
             @click="selectPrestationForEdit(p)"
           >
             <div class="prestation-main">
               <div class="prestation-top">
-                <h2 class="prestation-name">{{ p.nomDefunt || '(Sans nom)' }}</h2>
+                <h2 class="prestation-name">
+                  <span v-if="p.prioritaire" class="urgent-pill">URGENT</span>
+                  {{ p.nomDefunt || '(Sans nom)' }}
+                </h2>
                 <span class="status-pill" :class="statusPillClass(p.statut)">{{ p.statut || 'À faire' }}</span>
               </div>
 
@@ -254,7 +270,10 @@
           <div class="summary-card">
             <div class="summary-header">
               <div>
-                <h2 class="summary-title">{{ selectedPrestation.nomDefunt || '(Sans nom)' }}</h2>
+                <h2 class="summary-title">
+                  <span v-if="form.prioritaire" class="urgent-pill">URGENT</span>
+                  {{ selectedPrestation.nomDefunt || '(Sans nom)' }}
+                </h2>
                 <p v-if="selectedPrestation.datesDefunt" class="summary-dates">{{ selectedPrestation.datesDefunt }}</p>
               </div>
               <div class="summary-header-actions">
@@ -316,6 +335,22 @@
                 <span>{{ st }}</span>
               </button>
             </div>
+          </div>
+
+          <!-- Priorité -->
+          <div class="form-section">
+            <label class="section-label">Priorité</label>
+            <button
+              type="button"
+              role="switch"
+              :aria-checked="form.prioritaire"
+              class="urgent-toggle-btn"
+              :class="{ active: form.prioritaire }"
+              @click="form.prioritaire = !form.prioritaire"
+            >
+              <span class="urgent-toggle-dot"></span>
+              <span>Urgent / À faire rapidement</span>
+            </button>
           </div>
 
           <!-- Commentaire -->
@@ -662,6 +697,24 @@
                   :class="{ selected: filters.travail === tr }"
                   @click="filters.travail = filters.travail === tr ? '' : tr"
                 >{{ tr }}</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label">Priorité</label>
+              <div class="chips-select-grid">
+                <button
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: !filters.prioritaireOnly }"
+                  @click="filters.prioritaireOnly = false"
+                >Toutes</button>
+                <button
+                  type="button"
+                  class="choice-chip urgent-choice-chip"
+                  :class="{ selected: filters.prioritaireOnly }"
+                  @click="filters.prioritaireOnly = !filters.prioritaireOnly"
+                >Urgent uniquement</button>
               </div>
             </div>
 

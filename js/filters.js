@@ -42,6 +42,10 @@
     return true;
   }
 
+  function isActiveUrgent(prestation) {
+    return Boolean(prestation && prestation.prioritaire) && String(prestation.statut || 'À faire').trim() !== 'Oui';
+  }
+
   function filterPrestations(prestations, criteria) {
     const list = Array.isArray(prestations) ? prestations : [];
     const c = criteria || {};
@@ -50,8 +54,12 @@
     const client = String(c.client || '').trim();
     const cimetiere = String(c.cimetiere || '').trim();
     const travail = String(c.travail || '').trim();
+    const prioritaireOnly = Boolean(c.prioritaireOnly);
 
-    return list.filter(function (p) {
+    const filtered = list.filter(function (p) {
+      if (prioritaireOnly && !p.prioritaire) {
+        return false;
+      }
       if (statut && String(p.statut || 'À faire').trim() !== statut) {
         return false;
       }
@@ -81,6 +89,14 @@
       }
       return true;
     });
+
+    return filtered
+      .map(function (item, index) { return { item: item, index: index }; })
+      .sort(function (a, b) {
+        const urgentDiff = (isActiveUrgent(b.item) ? 1 : 0) - (isActiveUrgent(a.item) ? 1 : 0);
+        return urgentDiff !== 0 ? urgentDiff : a.index - b.index;
+      })
+      .map(function (entry) { return entry.item; });
   }
 
   function extractUniqueSorted(prestations, field) {

@@ -54,14 +54,16 @@
         statut: '',
         client: '',
         cimetiere: '',
-        travail: ''
+        travail: '',
+        prioritaireOnly: false
       });
 
       const historyFilter = ref('all');
 
       const form = reactive({
         statut: 'À faire',
-        commentaire: ''
+        commentaire: '',
+        prioritaire: false
       });
 
       const appVersion = DlmStorage.DEFAULT_APP_VERSION;
@@ -143,7 +145,8 @@
           statut: '',
           client: filters.client,
           cimetiere: filters.cimetiere,
-          travail: filters.travail
+          travail: filters.travail,
+          prioritaireOnly: filters.prioritaireOnly
         });
       });
 
@@ -172,7 +175,8 @@
           statut: filters.statut,
           client: filters.client,
           cimetiere: filters.cimetiere,
-          travail: filters.travail
+          travail: filters.travail,
+          prioritaireOnly: filters.prioritaireOnly
         });
       });
 
@@ -180,6 +184,7 @@
         let count = 0;
         if (filters.client) count++;
         if (filters.travail) count++;
+        if (filters.prioritaireOnly) count++;
         if (filters.statut && filters.statut !== 'À faire' && filters.statut !== 'En cours' && filters.statut !== 'Oui') {
           count++;
         }
@@ -187,7 +192,7 @@
       });
 
       const hasAnyFilter = computed(function () {
-        return Boolean(filters.search || filters.statut || filters.client || filters.cimetiere || filters.travail);
+        return Boolean(filters.search || filters.statut || filters.client || filters.cimetiere || filters.travail || filters.prioritaireOnly);
       });
 
       const historyStats = computed(function () {
@@ -309,6 +314,7 @@
         filters.client = '';
         filters.cimetiere = '';
         filters.travail = '';
+        filters.prioritaireOnly = false;
       }
 
       function formatHistoryDate(isoStr) {
@@ -348,6 +354,7 @@
         lightboxIndex.value = null;
         form.statut = prestation.statut || 'À faire';
         form.commentaire = prestation.commentaire || '';
+        form.prioritaire = Boolean(prestation.prioritaire);
         activeTab.value = 'saisie';
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -420,6 +427,7 @@
           prestation: selectedPrestation.value,
           statut: form.statut,
           commentaire: form.commentaire,
+          prioritaire: form.prioritaire,
           agent: config.agent,
           pendingPhotos: pendingPhotos.value
         });

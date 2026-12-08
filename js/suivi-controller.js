@@ -18,7 +18,7 @@
     const p = params || {};
     const prestation = p.prestation || {};
     const photos = Array.isArray(p.pendingPhotos) ? p.pendingPhotos : [];
-    return {
+    const payload = {
       requestId: p.requestId || createRequestId(),
       prestationId: prestation.id,
       prestationLabel: prestation.nomDefunt || prestation.id || '',
@@ -29,6 +29,10 @@
         return { mimeType: photo.mimeType, dataBase64: photo.dataBase64 };
       })
     };
+    if (typeof p.prioritaire === 'boolean') {
+      payload.prioritaire = p.prioritaire;
+    }
+    return payload;
   }
 
   async function submitSuivi(deps, payload) {
