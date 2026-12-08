@@ -107,7 +107,9 @@
         }
         const mimeType = photo.mimeType || 'image/jpeg';
         const ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
-        return new File([bytes], 'photo_' + ((index || 0) + 1) + '.' + ext, { type: mimeType });
+        const rawName = photo.name ? String(photo.name).replace(/[^\w.\-]+/g, '_') : '';
+        const fileName = rawName || ('photo_' + ((index || 0) + 1) + '.' + ext);
+        return new File([bytes], fileName, { type: mimeType });
       } catch (_err) {
         // Fallback to original file below
       }

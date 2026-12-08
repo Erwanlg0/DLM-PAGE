@@ -71,6 +71,35 @@ async function runTests() {
   assert.equal(shareable.name, 'photo_1.jpg');
   assert.equal(shareable.type, 'image/jpeg');
 
+  const namedShareable = photos.toShareableFile({
+    name: 'grave_01.jpg',
+    mimeType: 'image/jpeg',
+    dataBase64: Buffer.from('hello').toString('base64')
+  }, 0);
+  assert.equal(namedShareable.name, 'grave_01.jpg');
+
+  // 4b. API fetchPhotos sends getPhotos action with Drive URLs
+  let capturedPhotosReq = null;
+  const mockPhotosFetch = async (url, options) => {
+    capturedPhotosReq = { url, options };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        photos: [{ fileId: 'abc', name: 'photo.jpg', mimeType: 'image/jpeg', dataBase64: 'aGVsbG8=' }]
+      })
+    };
+  };
+  const photosRes = await api.fetchPhotos(
+    { url: 'https://script.google.com/macros/s/demo/exec', token: 'tok-1' },
+    ['https://drive.google.com/file/d/abc/view'],
+    mockPhotosFetch
+  );
+  assert.equal(photosRes.photos.length, 1);
+  assert.equal(JSON.parse(capturedPhotosReq.options.body).action, 'getPhotos');
+  assert.deepEqual(JSON.parse(capturedPhotosReq.options.body).urls, ['https://drive.google.com/file/d/abc/view']);
+
   const iosUri = sms.buildIosSmsUri('06 26 14 51 93', body);
   assert.ok(iosUri.startsWith('sms:+33626145193&body='));
 
@@ -124,13 +153,17 @@ async function runTests() {
   };
   const storage = require('../js/storage.js');
   const oldUrl = 'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec';
-  const newUrl = 'https://script.google.com/macros/s/AKfycbwJ9ws6UYA2F2u6fJAztoMGhf8c9ZQIilocKn1bPxJt13_xVxWF1tiznIVU78OHmMWjjQ/exec';
+  const prevUrl = 'https://script.google.com/macros/s/AKfycbwJ9ws6UYA2F2u6fJAztoMGhf8c9ZQIilocKn1bPxJt13_xVxWF1tiznIVU78OHmMWjjQ/exec';
+  const newUrl = 'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec';
   storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: oldUrl, token: 'tok-keep', agent: 'Charles' });
   const migrated = storage.loadConfig();
   assert.equal(migrated.url, newUrl);
   assert.equal(migrated.token, 'tok-keep');
   assert.equal(migrated.agent, 'Charles');
   assert.equal(JSON.parse(storageStore.dlm_gravure_config_v1).url, newUrl);
+
+  storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: prevUrl, token: 'tok-keep', agent: 'Charles' });
+  assert.equal(storage.loadConfig().url, newUrl);
 
   console.log('pwa/tests/pwa.test.cjs: ALL TESTS PASSED');
 }

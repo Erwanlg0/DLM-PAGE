@@ -37,9 +37,14 @@
     return postAction(config, Object.assign({ action: 'saveSuivi' }, payload), fetchImpl);
   }
 
+  function fetchPhotos(config, urls, fetchImpl) {
+    return postAction(config, { action: 'getPhotos', urls: Array.isArray(urls) ? urls : [] }, fetchImpl);
+  }
+
   return {
     postAction: postAction,
     fetchSnapshot: fetchSnapshot,
-    saveSuivi: saveSuivi
+    saveSuivi: saveSuivi,
+    fetchPhotos: fetchPhotos
   };
 });

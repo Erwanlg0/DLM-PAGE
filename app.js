@@ -37,6 +37,8 @@
 
       const selectedPrestation = ref(null);
       const pendingPhotos = ref([]);
+      const downloadedExistingFiles = ref([]);
+      const isPreparingShare = ref(false);
       const lightboxIndex = ref(null);
       const showFicheClient = ref(false);
       const ficheViewMode = ref('html');
@@ -232,6 +234,15 @@
         return DlmSms.canWebShareFiles(getShareablePendingFiles());
       });
 
+      const shareableFiles = computed(function () {
+        const pending = getShareablePendingFiles();
+        return pending.length > 0 ? pending : downloadedExistingFiles.value;
+      });
+
+      const canShareCurrentFiles = computed(function () {
+        return DlmSms.canWebShareFiles(shareableFiles.value);
+      });
+
       function statusPillClass(statut) {
         if (statut === 'Oui') return 'pill-oui';
         if (statut === 'En cours') return 'pill-encours';
@@ -309,9 +320,30 @@
         return { day: day, time: timePart };
       }
 
+      async function preloadExistingPhotos(prestation) {
+        if (!prestation) return [];
+        if (DlmPhotos.isPhotoExpired(prestation.photoExpiresAt)) return [];
+        const urls = DlmPhotos.splitPhotoUrls(prestation.photoUrl);
+        if (urls.length === 0 || !config.url || !config.token) return [];
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return [];
+        try {
+          const res = await DlmApi.fetchPhotos(config, urls);
+          const files = (res.photos || [])
+            .map(function (p, idx) { return DlmPhotos.toShareableFile(p, idx); })
+            .filter(Boolean);
+          if (selectedPrestation.value && selectedPrestation.value.id === prestation.id) {
+            downloadedExistingFiles.value = files;
+          }
+          return files;
+        } catch (_err) {
+          return [];
+        }
+      }
+
       function selectPrestationForEdit(prestation) {
         selectedPrestation.value = prestation;
         pendingPhotos.value = [];
+        downloadedExistingFiles.value = [];
         lightboxIndex.value = null;
         form.statut = prestation.statut || 'À faire';
         form.commentaire = prestation.commentaire || '';
@@ -319,6 +351,7 @@
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        preloadExistingPhotos(prestation);
       }
 
       async function handlePhotosSelected(event) {
@@ -472,16 +505,39 @@
         );
       }
 
+      async function resolveShareableFiles() {
+        const pending = getShareablePendingFiles();
+        if (pending.length > 0) {
+          return pending;
+        }
+        if (downloadedExistingFiles.value.length > 0) {
+          return downloadedExistingFiles.value;
+        }
+        if (!selectedPrestation.value || existingPhotosExpired.value || existingPhotoUrls.value.length === 0) {
+          return [];
+        }
+        isPreparingShare.value = true;
+        try {
+          return await preloadExistingPhotos(selectedPrestation.value);
+        } finally {
+          isPreparingShare.value = false;
+        }
+      }
+
       async function openSms(channel) {
         if (!selectedPrestation.value) return;
         const targetChannel = channel === 'whatsapp' ? 'whatsapp' : 'sms';
-        const files = getShareablePendingFiles();
+        const files = await resolveShareableFiles();
         if (files.length > 0 && DlmSms.canWebShareFiles(files)) {
           try {
             await shareWithFiles(files, targetChannel === 'whatsapp' ? 'WhatsApp' : 'Messages');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') {
+              return;
+            }
+            if (err && err.name === 'NotAllowedError') {
+              activeSheet.value = 'share';
               return;
             }
           }
@@ -493,15 +549,30 @@
         openDirectSms();
       }
 
+      async function shareCachedFilesNow() {
+        const files = shareableFiles.value;
+        if (!DlmSms.canWebShareFiles(files)) return;
+        activeSheet.value = null;
+        try {
+          await shareWithFiles(files, '');
+        } catch (_err) {
+          // User cancelled native share sheet
+        }
+      }
+
       async function sharePrestation() {
         if (!selectedPrestation.value) return;
-        const files = getShareablePendingFiles();
+        const files = await resolveShareableFiles();
         if (files.length > 0 && DlmSms.canWebShareFiles(files)) {
           try {
             await shareWithFiles(files, '');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') {
+              return;
+            }
+            if (err && err.name === 'NotAllowedError') {
+              activeSheet.value = 'share';
               return;
             }
           }
@@ -730,6 +801,10 @@
         refreshFromServer,
         handleSaveSuivi,
         flushQueue,
+        isPreparingShare,
+        shareableFiles,
+        canShareCurrentFiles,
+        shareCachedFilesNow,
         openSms,
         openDirectSms,
         openDirectWhatsApp,
