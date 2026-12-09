@@ -120,6 +120,21 @@
           <button
             type="button"
             class="outlined-action-btn"
+            :class="{ active: filters.rdvOnly || Boolean(filters.dateRendezVous) }"
+            @click="activeSheet = 'rdv'"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="btn-truncate">{{ filters.dateRendezVous ? ('RDV ' + formatDateFr(filters.dateRendezVous)) : (filters.rdvOnly ? 'Avec RDV' : 'Date RDV') }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="outlined-action-btn"
             :class="{ active: activeExtraFilterCount > 0 }"
             @click="activeSheet = 'filters'"
           >
@@ -641,6 +656,55 @@
         <span class="nav-label">Historique</span>
       </button>
     </nav>
+
+    <!-- ==================== BOTTOM SHEET : DATE RDV ==================== -->
+    <transition name="sheet">
+      <div v-if="activeSheet === 'rdv'" class="sheet-backdrop" @click.self="activeSheet = null" role="dialog" aria-modal="true" aria-label="Filtrer par date de rendez-vous">
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Date de rendez-vous</h2>
+            <button type="button" class="text-action-btn" @click="filters.rdvOnly = false; filters.dateRendezVous = ''; activeSheet = null">Réinitialiser</button>
+          </div>
+          <div class="sheet-form">
+            <div class="chips-select-grid">
+              <button
+                type="button"
+                class="choice-chip"
+                :class="{ selected: !filters.rdvOnly && !filters.dateRendezVous }"
+                @click="filters.rdvOnly = false; filters.dateRendezVous = ''; activeSheet = null"
+              >Toutes</button>
+              <button
+                type="button"
+                class="choice-chip"
+                :class="{ selected: filters.rdvOnly && !filters.dateRendezVous }"
+                @click="filters.rdvOnly = true; filters.dateRendezVous = ''; activeSheet = null"
+              >Avec RDV uniquement</button>
+            </div>
+            <div class="form-section">
+              <label class="section-label" for="quickFilterDateRdv">Date précise</label>
+              <div class="rdv-input-row">
+                <input
+                  id="quickFilterDateRdv"
+                  v-model="filters.dateRendezVous"
+                  type="date"
+                  class="m3-input"
+                >
+                <button
+                  v-if="filters.dateRendezVous"
+                  type="button"
+                  class="text-action-btn"
+                  @click="filters.dateRendezVous = ''"
+                >Effacer</button>
+              </div>
+            </div>
+            <button type="button" class="primary-btn full-width" @click="activeSheet = null">
+              Voir {{ filteredPrestations.length }} prestation{{ filteredPrestations.length > 1 ? 's' : '' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
 
     <!-- ==================== BOTTOM SHEET : CIMETIÈRES ==================== -->
     <transition name="sheet">
