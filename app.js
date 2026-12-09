@@ -55,7 +55,9 @@
         client: '',
         cimetiere: '',
         travail: '',
-        prioritaireOnly: false
+        prioritaireOnly: false,
+        rdvOnly: false,
+        dateRendezVous: ''
       });
 
       const historyFilter = ref('all');
@@ -147,7 +149,9 @@
           client: filters.client,
           cimetiere: filters.cimetiere,
           travail: filters.travail,
-          prioritaireOnly: filters.prioritaireOnly
+          prioritaireOnly: filters.prioritaireOnly,
+          rdvOnly: filters.rdvOnly,
+          dateRendezVous: filters.dateRendezVous
         });
       });
 
@@ -177,7 +181,9 @@
           client: filters.client,
           cimetiere: filters.cimetiere,
           travail: filters.travail,
-          prioritaireOnly: filters.prioritaireOnly
+          prioritaireOnly: filters.prioritaireOnly,
+          rdvOnly: filters.rdvOnly,
+          dateRendezVous: filters.dateRendezVous
         });
       });
 
@@ -186,6 +192,8 @@
         if (filters.client) count++;
         if (filters.travail) count++;
         if (filters.prioritaireOnly) count++;
+        if (filters.rdvOnly) count++;
+        if (filters.dateRendezVous) count++;
         if (filters.statut && filters.statut !== 'À faire' && filters.statut !== 'En cours' && filters.statut !== 'Oui') {
           count++;
         }
@@ -193,7 +201,10 @@
       });
 
       const hasAnyFilter = computed(function () {
-        return Boolean(filters.search || filters.statut || filters.client || filters.cimetiere || filters.travail || filters.prioritaireOnly);
+        return Boolean(
+          filters.search || filters.statut || filters.client || filters.cimetiere
+          || filters.travail || filters.prioritaireOnly || filters.rdvOnly || filters.dateRendezVous
+        );
       });
 
       const historyStats = computed(function () {
@@ -316,6 +327,8 @@
         filters.cimetiere = '';
         filters.travail = '';
         filters.prioritaireOnly = false;
+        filters.rdvOnly = false;
+        filters.dateRendezVous = '';
       }
 
       function formatHistoryDate(isoStr) {

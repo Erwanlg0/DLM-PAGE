@@ -42,6 +42,14 @@
     return true;
   }
 
+  function toIsoDateKey(raw) {
+    const str = String(raw || '').trim().substring(0, 10);
+    if (!str) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const fr = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return fr ? fr[3] + '-' + fr[2] + '-' + fr[1] : '';
+  }
+
   function isActiveUrgent(prestation) {
     return Boolean(prestation && prestation.prioritaire) && String(prestation.statut || 'À faire').trim() !== 'Oui';
   }
@@ -55,9 +63,17 @@
     const cimetiere = String(c.cimetiere || '').trim();
     const travail = String(c.travail || '').trim();
     const prioritaireOnly = Boolean(c.prioritaireOnly);
+    const rdvOnly = Boolean(c.rdvOnly);
+    const dateRendezVous = toIsoDateKey(c.dateRendezVous);
 
     const filtered = list.filter(function (p) {
       if (prioritaireOnly && !p.prioritaire) {
+        return false;
+      }
+      if (rdvOnly && !String(p.dateRendezVous || '').trim()) {
+        return false;
+      }
+      if (dateRendezVous && toIsoDateKey(p.dateRendezVous) !== dateRendezVous) {
         return false;
       }
       if (statut && String(p.statut || 'À faire').trim() !== statut) {

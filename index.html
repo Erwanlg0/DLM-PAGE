@@ -192,6 +192,12 @@
             <button v-if="filters.prioritaireOnly" type="button" class="filter-chip urgent-chip" @click="filters.prioritaireOnly = false">
               Urgent ×
             </button>
+            <button v-if="filters.rdvOnly" type="button" class="filter-chip" @click="filters.rdvOnly = false">
+              Avec RDV ×
+            </button>
+            <button v-if="filters.dateRendezVous" type="button" class="filter-chip" @click="filters.dateRendezVous = ''">
+              RDV {{ formatDateFr(filters.dateRendezVous) }} ×
+            </button>
             <button type="button" class="text-action-btn" @click="resetFilters">Tout effacer</button>
           </div>
         </div>
@@ -745,6 +751,38 @@
                   :class="{ selected: filters.prioritaireOnly }"
                   @click="filters.prioritaireOnly = !filters.prioritaireOnly"
                 >Urgent uniquement</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="section-label">Rendez-vous</label>
+              <div class="chips-select-grid">
+                <button
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: !filters.rdvOnly }"
+                  @click="filters.rdvOnly = false"
+                >Toutes</button>
+                <button
+                  type="button"
+                  class="choice-chip"
+                  :class="{ selected: filters.rdvOnly }"
+                  @click="filters.rdvOnly = !filters.rdvOnly"
+                >Avec RDV uniquement</button>
+              </div>
+              <div class="rdv-input-row" style="margin-top: 8px;">
+                <input
+                  v-model="filters.dateRendezVous"
+                  type="date"
+                  class="m3-input"
+                  aria-label="Filtrer par date de rendez-vous"
+                >
+                <button
+                  v-if="filters.dateRendezVous"
+                  type="button"
+                  class="text-action-btn"
+                  @click="filters.dateRendezVous = ''"
+                >Effacer</button>
               </div>
             </div>
 

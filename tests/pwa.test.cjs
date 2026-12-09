@@ -41,6 +41,20 @@ async function runTests() {
     ], {}).map((item) => item.id),
     ['c', 'a', 'b']
   );
+  assert.deepEqual(
+    filters.filterPrestations([
+      { id: 'a', nomDefunt: 'Normal', statut: 'À faire', dateRendezVous: '2026-12-10' },
+      { id: 'b', nomDefunt: 'Sans RDV', statut: 'À faire', dateRendezVous: '' }
+    ], { rdvOnly: true }).map((item) => item.id),
+    ['a']
+  );
+  assert.deepEqual(
+    filters.filterPrestations([
+      { id: 'a', nomDefunt: 'RDV 10', statut: 'À faire', dateRendezVous: '2026-12-10' },
+      { id: 'b', nomDefunt: 'RDV 12', statut: 'À faire', dateRendezVous: '12/12/2026' }
+    ], { dateRendezVous: '2026-12-12' }).map((item) => item.id),
+    ['b']
+  );
   assert.deepEqual(filters.extractUniqueSorted(sample, 'client'), ['PF Leroy', 'PF Martin']);
   assert.equal(
     filters.buildWorkSummary(sample[0]),
