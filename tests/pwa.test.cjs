@@ -163,8 +163,8 @@ async function runTests() {
   };
   const storage = require('../js/storage.js');
   const oldUrl = 'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec';
-  const prevUrl = 'https://script.google.com/macros/s/AKfycbwJ9ws6UYA2F2u6fJAztoMGhf8c9ZQIilocKn1bPxJt13_xVxWF1tiznIVU78OHmMWjjQ/exec';
-  const newUrl = 'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec';
+  const prevUrl = 'https://script.google.com/macros/s/AKfycbzBaPuNN5EeGeMzCfWg1dZ6cqMIUYIjfzCB0etPYs-o-T75EGTtE1zxU1olL-NjeN2yvw/exec';
+  const newUrl = 'https://script.google.com/macros/s/AKfycbwvtshWw3uwIGB5Se-C4Kbd1I7pRdUgMdUGSUM-zZ9MjKSd0caZscWOWR3vCnpStBPxsQ/exec';
   storageStore.dlm_gravure_config_v1 = JSON.stringify({ url: oldUrl, token: 'tok-keep', agent: 'Charles' });
   const migrated = storage.loadConfig();
   assert.equal(migrated.url, newUrl);

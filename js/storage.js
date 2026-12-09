@@ -5,10 +5,12 @@
   const THEME_KEY = 'dlm_gravure_theme_v1';
   const DB_NAME = 'dlm_gravure_db_v1';
   const DB_VERSION = 1;
-  const DEFAULT_APP_VERSION = '1.0.32';
+  const DEFAULT_APP_VERSION = '1.0.33';
   const CURRENT_SCRIPT_URL =
-    'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec';
+    'https://script.google.com/macros/s/AKfycbwvtshWw3uwIGB5Se-C4Kbd1I7pRdUgMdUGSUM-zZ9MjKSd0caZscWOWR3vCnpStBPxsQ/exec';
   const SCRIPT_URL_MIGRATIONS = {
+    'https://script.google.com/macros/s/AKfycbzBaPuNN5EeGeMzCfWg1dZ6cqMIUYIjfzCB0etPYs-o-T75EGTtE1zxU1olL-NjeN2yvw/exec': CURRENT_SCRIPT_URL,
+    'https://script.google.com/macros/s/AKfycbyegJTclY_mlCSgy124AEtDdo23YEDdVjAJPEPTWGSpT5rWIoaYUj4gTkXa3Om3uZ1Tyg/exec': CURRENT_SCRIPT_URL,
     'https://script.google.com/macros/s/AKfycbwJ9ws6UYA2F2u6fJAztoMGhf8c9ZQIilocKn1bPxJt13_xVxWF1tiznIVU78OHmMWjjQ/exec': CURRENT_SCRIPT_URL,
     'https://script.google.com/macros/s/AKfycbzwIYxPBlS_eRH5xwUq_6JCiJ2PJOEF3Axn9QO5ZboZTTNmAPIbxrIYi16gN8pW2RE59g/exec': CURRENT_SCRIPT_URL,
     'https://script.google.com/macros/s/AKfycbzLq0MlsQwC2xiWWgsQXeLFy-o18wNUvWB_dQCuGrW-2gFk_JvMFMcyZMx5f4mtA8WK3Q/exec': CURRENT_SCRIPT_URL,

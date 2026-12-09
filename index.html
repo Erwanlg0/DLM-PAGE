@@ -244,6 +244,9 @@
                 <span v-for="tag in workTagsFor(p)" :key="tag.label" class="work-tag" :class="tag.tone">
                   {{ tag.label }}
                 </span>
+                <span v-if="p.dateRendezVous" class="work-tag tone-rdv">
+                  📅 RDV {{ formatDateFr(p.dateRendezVous) }}
+                </span>
                 <span v-if="photoCountFor(p) > 0" class="work-tag tone-photo">
                   📷 {{ photoBadgeText(p) }}
                 </span>
@@ -310,6 +313,14 @@
                 <span class="summary-label">Sépulture</span>
                 <span class="summary-value">{{ selectedPrestation.typeSepulture }}</span>
               </div>
+              <div v-if="selectedPrestation.date" class="summary-item">
+                <span class="summary-label">Date prestation</span>
+                <span class="summary-value">{{ formatDateFr(selectedPrestation.date) }}</span>
+              </div>
+              <div v-if="selectedPrestation.dateRendezVous" class="summary-item">
+                <span class="summary-label">Date de rendez-vous</span>
+                <span class="summary-value">{{ formatDateFr(selectedPrestation.dateRendezVous) }}</span>
+              </div>
               <div class="summary-item">
                 <span class="summary-label">Travail</span>
                 <span class="summary-value">{{ workSummaryFor(selectedPrestation) }}</span>
@@ -351,6 +362,25 @@
               <span class="urgent-toggle-dot"></span>
               <span>Urgent / À faire rapidement</span>
             </button>
+          </div>
+
+          <!-- Date de rendez-vous -->
+          <div class="form-section">
+            <label class="section-label" for="inputDateRendezVous">Date de rendez-vous (optionnelle)</label>
+            <div class="rdv-input-row">
+              <input
+                id="inputDateRendezVous"
+                v-model="form.dateRendezVous"
+                type="date"
+                class="m3-input"
+              >
+              <button
+                v-if="form.dateRendezVous"
+                type="button"
+                class="text-action-btn"
+                @click="form.dateRendezVous = ''"
+              >Effacer</button>
+            </div>
           </div>
 
           <!-- Commentaire -->

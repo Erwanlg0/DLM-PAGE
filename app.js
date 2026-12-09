@@ -63,7 +63,8 @@
       const form = reactive({
         statut: 'À faire',
         commentaire: '',
-        prioritaire: false
+        prioritaire: false,
+        dateRendezVous: ''
       });
 
       const appVersion = DlmStorage.DEFAULT_APP_VERSION;
@@ -327,6 +328,22 @@
         return { day: day, time: timePart };
       }
 
+      function formatDateFr(dateStr) {
+        if (!dateStr) return '—';
+        const str = String(dateStr).trim().substring(0, 10);
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) return str;
+        const parts = str.split('-');
+        return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : str;
+      }
+
+      function toIsoDateInput(dateStr) {
+        if (!dateStr) return '';
+        const str = String(dateStr).trim().substring(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const fr = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        return fr ? fr[3] + '-' + fr[2] + '-' + fr[1] : '';
+      }
+
       async function preloadExistingPhotos(prestation) {
         if (!prestation) return [];
         if (DlmPhotos.isPhotoExpired(prestation.photoExpiresAt)) return [];
@@ -355,6 +372,7 @@
         form.statut = prestation.statut || 'À faire';
         form.commentaire = prestation.commentaire || '';
         form.prioritaire = Boolean(prestation.prioritaire);
+        form.dateRendezVous = toIsoDateInput(prestation.dateRendezVous);
         activeTab.value = 'saisie';
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -428,6 +446,7 @@
           statut: form.statut,
           commentaire: form.commentaire,
           prioritaire: form.prioritaire,
+          dateRendezVous: form.dateRendezVous,
           agent: config.agent,
           pendingPhotos: pendingPhotos.value
         });
@@ -804,6 +823,7 @@
         toggleStatusCounter,
         resetFilters,
         formatHistoryDate,
+        formatDateFr,
         selectPrestationForEdit,
         handlePhotosSelected,
         removePendingPhoto,

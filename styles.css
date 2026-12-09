@@ -598,6 +598,21 @@ textarea {
   margin-top: 4px;
 }
 
+.work-tag.tone-rdv {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+}
+
+.rdv-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdv-input-row .m3-input {
+  flex: 1;
+}
+
 .work-tag {
   font-size: 12px;
   line-height: 16px;

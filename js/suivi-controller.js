@@ -32,6 +32,9 @@
     if (typeof p.prioritaire === 'boolean') {
       payload.prioritaire = p.prioritaire;
     }
+    if (typeof p.dateRendezVous === 'string') {
+      payload.dateRendezVous = p.dateRendezVous.trim();
+    }
     return payload;
   }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dlm-gravure-pwa-v19';
+const CACHE_NAME = 'dlm-gravure-pwa-v22';
 const APP_SHELL = [
   './',
   './index.html',
